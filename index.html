@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#141414">
+<link rel="icon" href="data:,">
+<title>上海外国语大学附属浦东外国语学校 · 爱心基金会璀璨卡抽奖</title>
+<style>
+  :root {
+    --bg-top: #141414;
+    --bg-bot: #1E1E1E;
+    --red-deep: #8E2C3A;
+    --red: #A8384A;
+    --red-lite: #C4545F;
+    --silver: #B8B8B8;
+    --mist: #EDEDED;
+    --line: #2C2C2C;
+    --line-2: #3A3A3A;
+    --card: #1A1A1A;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: linear-gradient(180deg, var(--bg-top) 0%, #191919 55%, var(--bg-bot) 100%);
+    color: var(--mist);
+    font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* 页面级光晕：左上香槟金、右下胭脂红，均为半透明 */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(44% 38% at 8% 0%, rgba(216, 172, 106, .13) 0%, rgba(216, 172, 106, 0) 74%),
+      radial-gradient(42% 36% at 94% 8%, rgba(214, 132, 96, .09) 0%, rgba(214, 132, 96, 0) 74%),
+      radial-gradient(66% 52% at 88% 104%, rgba(168, 56, 74, .30) 0%, rgba(168, 56, 74, 0) 74%),
+      radial-gradient(48% 40% at 20% 106%, rgba(142, 44, 58, .22) 0%, rgba(142, 44, 58, 0) 76%);
+  }
+
+  #app {
+    position: relative;
+    z-index: 1;
+    height: 100vh;
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+  }
+
+  /* ---------- 水印角标：校名 · 活动名 ---------- */
+  .masthead {
+    display: flex;
+    align-items: center;
+    gap: .6em;
+    padding: clamp(12px, 1.8vh, 24px) clamp(20px, 3vw, 56px) 0;
+    font-size: clamp(10px, .88vw, 12px);
+    font-weight: 400;
+    letter-spacing: .16em;
+    color: rgba(184, 184, 184, .5);
+    white-space: nowrap;
+    user-select: none;
+  }
+  .masthead .bar {
+    width: 2px;
+    height: 1em;
+    border-radius: 1px;
+    background: var(--red-deep);
+    opacity: .7;
+    flex: none;
+  }
+  .mh-div {
+    width: 1px;
+    height: .9em;
+    background: rgba(184, 184, 184, .22);
+    flex: none;
+  }
+
+  /* ---------- 顶部：奖项（左） / 进度（右） ---------- */
+  .topbar {
+    position: relative;
+    display: flex;
+    align-items: center;            /* 左右两区垂直中心对齐 */
+    justify-content: space-between;
+    gap: clamp(24px, 4vw, 72px);
+    padding: clamp(14px, 2.2vh, 30px) clamp(20px, 3vw, 56px) clamp(16px, 2.4vh, 34px);
+  }
+
+
+  .prize-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .prize {
+    font-size: clamp(26px, 4.1vw, 62px);
+    font-weight: 700;
+    letter-spacing: .02em;
+    line-height: 1;
+    margin-left: -.03em;            /* 抵消大字号左侧字面留白，使「二」与「10」左缘齐 */
+    color: var(--mist);
+  }
+  .prize-sub {
+    margin-top: clamp(8px, 1.2vh, 15px);
+    margin-left: -.14em;
+    font-size: clamp(12px, .92vw, 15px);
+    letter-spacing: .1em;
+    color: rgba(184, 184, 184, .68);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meta {
+    text-align: right;
+    font-size: clamp(11px, .92vw, 16px);
+    color: rgba(184, 184, 184, .72);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .meta b { color: var(--mist); font-weight: 700; }
+  .meta-sep {
+    display: inline-block;
+    width: 1px;
+    height: .88em;
+    margin: 0 .7em;
+    background: rgba(184, 184, 184, .3);
+    vertical-align: -.06em;
+  }
+  .next-tip {
+    margin-top: clamp(4px, .6vh, 8px);
+    font-size: .82em;
+    color: var(--red-lite);
+    letter-spacing: .04em;
+  }
+  .next-tip[hidden] { display: none; }
+
+
+  /* ---------- 中部：号码舞台 ---------- */
+  .stage {
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(8px, 2vw, 32px) clamp(16px, 2.5vw, 48px);
+  }
+  .cards {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(8px, 1.4vw, 26px);
+    align-items: center;
+  }
+  .card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: clamp(2px, .24vw, 4px) solid var(--line-2);
+    border-radius: clamp(6px, .8vw, 16px);
+    background: var(--card);
+    overflow: hidden;
+    width: 100%;
+    height: auto;
+    max-height: 100%;
+    aspect-ratio: 4 / 7;
+    transition: transform .12s ease;
+  }
+  .card-num {
+    font-family: ui-monospace, "SF Mono", Consolas, monospace;
+    font-weight: 800;
+    /* 上限受"4 位数不溢出卡片"约束：4 位 × 0.6em ≈ 2.4em，卡片内宽约 17vw */
+    font-size: clamp(34px, 6.8vw, 165px);
+    line-height: 1;
+    letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    white-space: nowrap;
+  }
+  /* 未开始：上下微渐变，牌面像有厚度 */
+  .card.idle {
+    border-color: #262626;
+    color: rgba(237, 237, 237, .16);
+    background: linear-gradient(180deg, #232323 0%, #1B1B1B 46%, #151515 100%);
+  }
+  /* 滚动中 / 已停住但未翻红：银灰数字，尺寸位置与翻红后完全一致 */
+  .card.rolling {
+    border-color: var(--line-2);
+    color: var(--silver);
+    background: linear-gradient(180deg, #282828 0%, #1D1D1D 46%, #161616 100%);
+  }
+  /* 定格：只换底色和字色，数字本身不动 */
+  .card.locked {
+    border-color: var(--red-deep);
+    color: var(--mist);
+    background:
+      /* 立体层：顶端受光、底部沉下去，靠胭脂红的明度差做出厚度 */
+      linear-gradient(180deg, #B4464F 0%, #A63945 32%, #972E3B 68%, #7E1F2B 100%),
+      /* 中心径向微光：让牌面中心比四角略亮一点，避免大色块发平 */
+      radial-gradient(58% 40% at 50% 50%, rgba(244, 168, 160, .16) 0%, rgba(244, 168, 160, 0) 72%);
+  }
+  /* 牌面光晕：顶部一道很薄的金色反光 + 底部一团胭脂红光，叠在底色之上、数字之下 */
+  .card.locked::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(242, 208, 154, .12) 0%, rgba(242, 208, 154, 0) 17%),
+      radial-gradient(72% 46% at 78% 108%, rgba(224, 104, 116, .34) 0%, rgba(224, 104, 116, 0) 66%),
+      radial-gradient(40% 30% at 8% 96%, rgba(242, 208, 154, .10) 0%, rgba(242, 208, 154, 0) 70%);
+  }
+  .card { position: relative; }
+  .card-num { position: relative; z-index: 1; }  /* 无此位（不足 5 个时） */
+  .card.hidden { visibility: hidden; }
+
+  /* ---------- 底部：按钮 ---------- */
+  .bottombar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(12px, 2vw, 28px);
+    padding: clamp(16px, 2.6vh, 34px) clamp(20px, 3vw, 56px) clamp(16px, 2.8vh, 40px);
+    position: relative;
+  }
+  .draw-btn {
+    font: inherit;
+    font-size: clamp(17px, 1.7vw, 28px);
+    font-weight: 700;
+    letter-spacing: .22em;
+    padding: clamp(14px, 1.9vh, 26px) clamp(40px, 5vw, 92px);
+    border: 1px solid var(--red);
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--red-deep) 0%, var(--red) 100%);
+    color: var(--mist);
+    cursor: pointer;
+    box-shadow: 0 12px 40px -14px rgba(168, 56, 74, .85);
+    transition: transform .12s ease, opacity .18s ease, box-shadow .18s ease;
+  }
+  .draw-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 16px 46px -12px rgba(168, 56, 74, .95);
+  }
+  .draw-btn:active:not(:disabled) { transform: translateY(0); }
+  .draw-btn:disabled {
+    opacity: .28;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  .ghost {
+    font: inherit;
+    font-size: clamp(12px, 1.05vw, 17px);
+    padding: 10px 20px;
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--silver);
+    cursor: pointer;
+  }
+  .ghost:hover { color: var(--mist); border-color: var(--red); }
+
+  /* 底部两侧的小按钮组 */
+  .side {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: clamp(11px, .95vw, 15px);
+  }
+  .side.left { left: clamp(20px, 3vw, 56px); }
+  .side.right { right: clamp(20px, 3vw, 56px); }
+  .keys {
+    color: rgba(184, 184, 184, .55);
+    letter-spacing: .04em;
+    white-space: nowrap;
+  }
+  .mini {
+    font: inherit;
+    font-size: clamp(12px, .95vw, 16px);
+    padding: 9px 16px;
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--silver);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color .15s ease, border-color .15s ease;
+  }
+  .mini:hover:not(:disabled) { color: var(--mist); border-color: var(--red); }
+  .mini:disabled { opacity: .25; cursor: not-allowed; }
+
+  /* ---------- 结果总览浮层 ---------- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: #121212;
+    display: flex;
+    flex-direction: column;
+    z-index: 20;
+  }
+  .overlay[hidden] { display: none; }
+  .overlay-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--line);
+  }
+  .overlay-head h2 { font-size: 20px; margin: 0; color: var(--mist); font-weight: 600; }
+  .overlay-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 24px 32px 40px;
+  }
+  .prize-block { margin-bottom: 28px; }
+  .prize-block h3 {
+    font-size: 16px;
+    margin: 0 0 10px;
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    color: var(--mist);
+  }
+  .prize-block h3 span { font-size: 13px; color: var(--silver); font-weight: 400; }
+  .num-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .num-chip {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 15px;
+    padding: 5px 10px;
+    border: 1px solid #333;
+    border-radius: 6px;
+    background: #1B1B1B;
+    color: var(--mist);
+    font-variant-numeric: tabular-nums;
+  }
+  .rounds { border-collapse: collapse; width: 100%; font-size: 14px; }
+  .rounds th, .rounds td { border-bottom: 1px solid #262626; padding: 8px 10px; text-align: left; }
+  .rounds th { color: var(--silver); font-weight: 500; font-size: 13px; }
+  .rounds td { color: var(--mist); }
+  .rounds td.n { font-family: ui-monospace, Consolas, monospace; letter-spacing: .08em; }
+  .actions { display: flex; gap: 10px; padding: 16px 32px; border-top: 1px solid var(--line); }
+  .actions button {
+    font: inherit; font-size: 14px; padding: 9px 18px;
+    border: 1px solid var(--line-2); border-radius: 8px;
+    background: transparent; color: var(--silver); cursor: pointer;
+  }
+  .actions button:hover { border-color: var(--red); color: var(--mist); }
+  .actions .danger { color: var(--red-lite); border-color: var(--red-deep); }
+  .actions .danger:hover { color: #E06671; border-color: var(--red); }
+  .run { border: 1px solid #262626; border-radius: 8px; margin-bottom: 8px; overflow: hidden; background: #161616; }
+  .run summary {
+    cursor: pointer;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: var(--silver);
+    list-style: none;
+  }
+  .run summary::-webkit-details-marker { display: none; }
+  .run summary::before { content: "▸ "; color: var(--red); }
+  .run[open] summary::before { content: "▾ "; }
+  .run summary:hover { background: #1C1C1C; color: var(--mist); }
+  .run[open] summary { border-bottom: 1px solid #262626; }
+  .run .inner { padding: 6px 0 10px; }
+  .run .void-line {
+    padding: 6px 12px;
+    font-size: 13px;
+    color: var(--silver);
+    font-family: ui-monospace, Consolas, monospace;
+  }
+  .empty-tip { color: rgba(184, 184, 184, .55); font-size: 14px; }
+
+  @media (max-width: 820px) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+    .card-num { font-size: 15vw; }
+    .card:nth-child(5) { grid-column: 1 / -1; }
+    .keys { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="masthead">
+    <div class="bar"></div>
+    <span>上海外国语大学附属浦东外国语学校</span>
+    <span class="mh-div"></span>
+    <span>爱心基金会璀璨卡抽奖</span>
+  </div>
+
+  <header class="topbar">
+    <div class="prize-col">
+      <div class="prize" id="prize">幸运奖</div>
+      <div class="prize-sub" id="prizeSub">40 名 · 第 1 / 8 轮</div>
+    </div>
+
+    <div class="meta">
+      第 <b id="roundNo">1</b>/<span id="roundTotal">15</span> 轮
+      <i class="meta-sep"></i>
+      <b id="drawnNo">0</b>/<span id="slotTotal">75</span> 号码
+      <div class="next-tip" id="nextTip" hidden></div>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="cards" id="cards"></div>
+  </main>
+
+  <footer class="bottombar">
+    <div class="side left">
+      <div class="keys">空格 / 回车 抽取　·　R 重抽本轮　·　L 结果总览　·　F 全屏</div>
+    </div>
+    <button class="draw-btn" id="btnDraw">开 始 抽 取</button>
+    <div class="side right">
+      <button class="mini" id="btnRedraw" disabled>重抽本轮</button>
+      <button class="mini" id="btnRestart" disabled>从头开始</button>
+      <button class="mini" id="btnPanel">结果总览</button>
+    </div>
+  </footer>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="overlay-head">
+    <h2>结果总览</h2>
+    <button class="mini" id="btnClose">关闭 (Esc)</button>
+  </div>
+  <div class="overlay-body" id="overlayBody"></div>
+  <div class="actions">
+    <button id="btnExport">导出 JSON</button>
+    <button id="btnFull">全屏</button>
+    <button class="danger" id="btnReset">重置全部</button>
+  </div>
+</div>
+
+<script src="lottery-core.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var L = window.LotteryCore;
+  var STORAGE_KEY = 'lottery-demo-v1';
+  var PAD_TO_4 = false;      // 改成 true 则显示 0042 这种补零四位
+  var ROLL_MS = 900;         // 滚动时长
+  var STOP_PAUSE = 350;      // 停住后、第一张翻黑前的停顿
+  var REVEAL_STEP = 260;     // 逐个翻黑的间隔
+
+  var $ = function (id) { return document.getElementById(id); };
+  var el = {
+    cards: $('cards'), prize: $('prize'), prizeSub: $('prizeSub'),
+    roundNo: $('roundNo'), roundTotal: $('roundTotal'),
+    drawnNo: $('drawnNo'), slotTotal: $('slotTotal'), nextTip: $('nextTip'),
+    btnDraw: $('btnDraw'), btnPanel: $('btnPanel'), btnRedraw: $('btnRedraw'), btnRestart: $('btnRestart'),
+    overlay: $('overlay'), overlayBody: $('overlayBody'),
+    btnClose: $('btnClose'), btnExport: $('btnExport'),
+    btnReset: $('btnReset'), btnFull: $('btnFull')
+  };
+
+  var state = load();
+  var busy = false;
+  var cardNodes = [];
+
+  for (var i = 0; i < L.DRAW_SIZE; i++) {
+    var c = document.createElement('div');
+    c.className = 'card idle';
+    var s = document.createElement('div');
+    s.className = 'card-num';
+    s.textContent = '—';
+    c.appendChild(s);
+    el.cards.appendChild(c);
+    cardNodes.push({ box: c, num: s });
+  }
+
+  // ---------- 存取 ----------
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? L.normalizeState(JSON.parse(raw)) : L.createState();
+    } catch (e) {
+      console.warn('读取进度失败，已重置', e);
+      return L.createState();
+    }
+  }
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch (e) { console.warn('保存进度失败', e); }
+  }
+
+  // ---------- 格式化 ----------
+  function fmt(n) {
+    if (n === null || n === undefined) return '—';
+    return PAD_TO_4 ? String(n).padStart(4, '0') : String(n);
+  }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  // ---------- 顶部信息 ----------
+  /** 第 round 轮（从 1 开始）对应哪个奖项、是该奖项的第几轮 */
+  function roundMeta(round) {
+    var start = 1;
+    for (var i = 0; i < L.PRIZES.length; i++) {
+      var rounds = Math.ceil(L.PRIZES[i].count / L.DRAW_SIZE);
+      if (round < start + rounds) {
+        return { prize: L.PRIZES[i], inPrize: round - start + 1, rounds: rounds };
+      }
+      start += rounds;
+    }
+    var last = L.PRIZES[L.PRIZES.length - 1];
+    var lastRounds = Math.ceil(last.count / L.DRAW_SIZE);
+    return { prize: last, inPrize: lastRounds, rounds: lastRounds };
+  }
+
+  function syncChrome() {
+    var drawn = L.drawnCount(state);
+    var finished = L.isFinished(state);
+    var next = L.nextPrize(state);
+
+    // 顶部始终描述"舞台上这组号码"所属的轮次，避免标题与数字对不上
+    var shownRound = state.groups.length || 1;
+    var meta = roundMeta(shownRound);
+
+    el.prize.textContent = meta.prize.name;
+    el.prizeSub.textContent =
+      meta.prize.count + ' 名 · 第 ' + meta.inPrize + ' / ' + meta.rounds + ' 轮' +
+      (finished ? ' · 已抽完' : '');
+
+    el.roundNo.textContent = shownRound;
+    el.roundTotal.textContent = L.TOTAL_DRAWS;
+    el.drawnNo.textContent = drawn;
+    el.slotTotal.textContent = L.TOTAL_SLOTS;
+
+    // 抬头右侧只保留必要信息：轮次 + 号码进度；「下一轮」只在奖项切换时提示
+    if (!next) {
+      el.nextTip.textContent = '全部奖项已抽完';
+      el.nextTip.hidden = false;
+    } else if (next !== meta.prize.name) {
+      el.nextTip.textContent = '下一轮：' + next;
+      el.nextTip.hidden = false;
+    } else {
+      el.nextTip.textContent = '';
+      el.nextTip.hidden = true;
+    }
+
+    el.btnDraw.disabled = finished || busy;
+    el.btnDraw.textContent = finished ? '已 全 部 抽 完' : (drawn === 0 ? '开 始 抽 取' : '抽 取 下 一 轮');
+    el.btnRedraw.disabled = busy || state.groups.length === 0;
+    el.btnRestart.disabled = busy || state.groups.length === 0;
+  }
+
+  // ---------- 卡片 ----------
+  function resetCards() {
+    cardNodes.forEach(function (n) {
+      n.box.className = 'card idle';
+      n.box.classList.remove('hidden');
+      n.num.textContent = '—';
+    });
+  }
+
+  function showNumbers(nums) {
+    cardNodes.forEach(function (n, i) {
+      if (i < nums.length) {
+        n.box.className = 'card locked';
+        n.num.textContent = fmt(nums[i]);
+      } else {
+        n.box.className = 'card hidden';
+        n.num.textContent = '';
+      }
+    });
+  }
+
+  function restoreView() {
+    var last = state.groups[state.groups.length - 1];
+    if (last) showNumbers(last.numbers);
+    else resetCards();
+  }
+
+  // ---------- 抽取 ----------
+  async function playDraw() {
+    if (busy || L.isFinished(state)) return;
+
+    var group = L.drawNext(state);
+    if (!group) return;
+    save();
+
+    busy = true;
+    syncChrome();
+    await animateGroup(group.numbers);
+    busy = false;
+    syncChrome();
+  }
+
+  /** 播放"滚动 → 停住 → 逐个翻黑"动画；数字一旦停下就不再变化 */
+  async function animateGroup(nums) {
+    cardNodes.forEach(function (n, i) {
+      n.box.className = i < nums.length ? 'card rolling' : 'card hidden';
+    });
+    syncChrome();
+
+    // 1) 滚动：五张牌一起滚
+    for (var k = 0; k < nums.length; k++) {
+      cardNodes[k].num.textContent = fmt(1 + Math.floor(Math.random() * 9999));   // 立刻出数，避免先闪一下占位符
+    }
+    var t0 = performance.now();
+    await new Promise(function (resolve) {
+      var timer = setInterval(function () {
+        for (var i = 0; i < nums.length; i++) {
+          cardNodes[i].num.textContent = fmt(1 + Math.floor(Math.random() * 9999));
+        }
+        if (performance.now() - t0 >= ROLL_MS) { clearInterval(timer); resolve(); }
+      }, 60);
+    });
+
+    // 2) 停住：五张牌同时显示最终号码（还是灰底状态），此后数字不再变化
+    for (var i = 0; i < nums.length; i++) cardNodes[i].num.textContent = fmt(nums[i]);
+    await sleep(STOP_PAUSE);
+
+    // 3) 逐个翻黑：只换颜色，不动数字
+    for (var j = 0; j < nums.length; j++) {
+      cardNodes[j].box.className = 'card locked';
+      await sleep(REVEAL_STEP);
+    }
+  }
+
+  /** 重抽最后一轮：作废本轮 5 个号码，重新抽出 5 个新号码 */
+  async function redrawLast() {
+    if (busy || !state.groups.length) return;
+
+    var n = state.groups.length;
+    var last = state.groups[n - 1];
+    var msg = '重抽第 ' + n + ' 轮（' + last.prize + '）\n\n' +
+      '将作废本轮已抽出的号码：' + last.numbers.join('、') + '\n' +
+      '并重新抽取 5 个新号码。前面的轮次不受影响，作废记录会保留在结果总览里。\n\n确定重抽吗？';
+    if (!confirm(msg)) return;
+
+    var r = L.redrawLast(state);
+    if (!r) return;
+    save();
+
+    busy = true;
+    syncChrome();
+    await animateGroup(r.group.numbers);
+    busy = false;
+    syncChrome();
+  }
+
+  // ---------- 结果总览 ----------
+  function renderPanel() {
+    var rows = L.summary(state);
+    var html = rows.map(function (p) {
+      var chips = p.numbers.length
+        ? p.numbers.map(function (n) { return '<span class="num-chip">' + fmt(n) + '</span>'; }).join('')
+        : '<span class="empty-tip">尚未抽取</span>';
+      return '<div class="prize-block">' +
+        '<h3>' + p.name + '<span>' + p.drawn + ' / ' + p.target + '</span></h3>' +
+        '<div class="num-grid">' + chips + '</div>' +
+        '</div>';
+    }).join('');
+
+    if (state.groups.length) {
+      html += '<div class="prize-block"><h3>轮次记录<span>' + state.groups.length + ' / ' + L.TOTAL_DRAWS + ' 轮</span></h3>' +
+        '<table class="rounds"><thead><tr><th style="width:60px">轮次</th><th style="width:90px">奖项</th><th>号码</th></tr></thead><tbody>' +
+        state.groups.map(function (g, i) {
+          return '<tr><td>' + (i + 1) + '</td><td>' + g.prize + '</td><td class="n">' + g.numbers.map(fmt).join('　') + '</td></tr>';
+        }).join('') +
+        '</tbody></table></div>';
+    }
+
+    if (state.voided && state.voided.length) {
+      html += '<div class="prize-block"><h3>作废记录<span>' + state.voided.length + ' 条（重抽留下）</span></h3>' +
+        '<table class="rounds"><thead><tr><th style="width:90px">奖项</th><th>作废号码</th><th style="width:190px">时间</th></tr></thead><tbody>' +
+        state.voided.map(function (v) {
+          var t = v.at ? new Date(v.at).toLocaleString('zh-CN', { hour12: false }) : '—';
+          return '<tr><td>' + v.prize + '</td><td class="n">' + v.numbers.map(fmt).join('　') + '</td><td>' + t + '</td></tr>';
+        }).join('') +
+        '</tbody></table></div>';
+    }
+
+    if (state.archive && state.archive.length) {
+      html += '<div class="prize-block"><h3>历史场次<span>' + state.archive.length + ' 场（「从头开始」归档）</span></h3>' +
+        state.archive.slice().reverse().map(function (a, i) {
+          var idx = state.archive.length - i;
+          var t = a.at ? new Date(a.at).toLocaleString('zh-CN', { hour12: false }) : '—';
+          var nums = a.groups.reduce(function (s, g) { return s + g.numbers.length; }, 0);
+          var rounds = a.groups.map(function (g, k) {
+            return '<tr><td>' + (k + 1) + '</td><td>' + g.prize + '</td><td class="n">' + g.numbers.map(fmt).join('　') + '</td></tr>';
+          }).join('');
+          var voidLine = (a.voided && a.voided.length)
+            ? '<div class="void-line">作废 ' + a.voided.length + ' 条：' +
+              a.voided.map(function (v) { return v.numbers.map(fmt).join('、'); }).join('　|　') + '</div>'
+            : '';
+          return '<details class="run"><summary>第 ' + idx + ' 场 · ' + a.groups.length + ' 轮 · ' + nums + ' 个号码 · ' + t + '</summary>' +
+            '<div class="inner"><table class="rounds"><thead><tr><th style="width:60px">轮次</th><th style="width:90px">奖项</th><th>号码</th></tr></thead><tbody>' +
+            rounds + '</tbody></table>' + voidLine + '</div></details>';
+        }).join('') +
+        '</div>';
+    }
+
+    el.overlayBody.innerHTML = html;
+    el.btnExport.disabled = state.groups.length === 0;
+  }
+
+  function openPanel() { renderPanel(); el.overlay.hidden = false; }
+  function closePanel() { el.overlay.hidden = true; }
+
+  // ---------- 其它 ----------
+  function exportJson() {
+    if (!state.groups.length) return;
+    var data = {
+      exportedAt: new Date().toISOString(),
+      rule: { min: L.MIN_NUM, max: L.MAX_NUM, drawSize: L.DRAW_SIZE, noRepeat: L.NO_REPEAT, prizes: L.PRIZES },
+      prizes: L.summary(state),
+      rounds: state.groups,
+      voided: state.voided || [],
+      archive: state.archive || []
+    };
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'lottery-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  /** 从头开始：归档当前这一场，回到第 1 轮 */
+  function startOver() {
+    if (busy || !state.groups.length) return;
+
+    var n = state.groups.length;
+    var drawn = L.drawnCount(state);
+    var msg = '从头开始\n\n' +
+      '当前这一场已抽 ' + n + ' 轮、' + drawn + ' 个号码。\n' +
+      '这些结果会归档到「历史场次」（可在结果总览里查看、导出），' +
+      '然后清空舞台，从幸运奖第 1 轮重新开始。\n\n确定吗？';
+    if (!confirm(msg)) return;
+
+    L.startOver(state);
+    save();
+    resetCards();
+    closePanel();
+    syncChrome();
+  }
+
+  function doReset() {
+    var extra = (state.archive && state.archive.length)
+      ? '（包括 ' + state.archive.length + ' 场历史记录）'
+      : '';
+    if (state.groups.length && !confirm('将清空当前 ' + state.groups.length + ' 轮结果' + extra + '并重新开始，确定吗？\n\n只想换一场、保留记录的话，请用「从头开始」。')) return;
+    state = L.reset();
+    save();
+    resetCards();
+    syncChrome();
+    closePanel();
+  }
+
+  function toggleFullscreen() {
+    var d = document;
+    if (!d.fullscreenElement) {
+      (d.documentElement.requestFullscreen || function () {}).call(d.documentElement);
+    } else {
+      (d.exitFullscreen || function () {}).call(d);
+    }
+  }
+
+  el.btnDraw.addEventListener('click', playDraw);
+  el.btnRedraw.addEventListener('click', redrawLast);
+  el.btnRestart.addEventListener('click', startOver);
+  el.btnPanel.addEventListener('click', openPanel);
+  el.btnClose.addEventListener('click', closePanel);
+  el.btnExport.addEventListener('click', exportJson);
+  el.btnReset.addEventListener('click', doReset);
+  el.btnFull.addEventListener('click', toggleFullscreen);
+
+  document.addEventListener('keydown', function (e) {
+    var open = !el.overlay.hidden;
+
+    if (e.key === 'Escape') { if (open) closePanel(); return; }
+    if (open) return;
+
+    if (e.code === 'Space' || e.key === 'Enter') {
+      // 避免空格滚动页面 / 避免按钮获得焦点后二次触发
+      if (e.target === el.btnDraw) return;
+      e.preventDefault();
+      playDraw();
+    } else if (e.key === 'l' || e.key === 'L') {
+      openPanel();
+    } else if (e.key === 'r' || e.key === 'R') {
+      redrawLast();
+    } else if (e.key === 'f' || e.key === 'F') {
+      toggleFullscreen();
+    }
+  });
+
+  el.btnDraw.addEventListener('keydown', function (e) {
+    if (e.code === 'Space') e.preventDefault();
+  });
+
+  // 初始化
+  restoreView();
+  syncChrome();
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
